@@ -1,10 +1,10 @@
 <script setup>
-import { onMounted } from 'vue'
+import { nextTick, onMounted, watch } from 'vue'
 
 const { locale, setLocale } = useI18n()
 
 const config = useRuntimeConfig()
-const { data: websiteContent } = await useFetch(`${config.public.apiBase}/content`)
+const { data: websiteContent, refresh: refreshContent } = await useFetch(`${config.public.apiBase}/content`)
 
 // Subscribe Modal State
 const showSubscribeModal = ref(false)
@@ -86,17 +86,84 @@ const handleSubscribe = async () => {
   }
 }
 
-onMounted(() => {
-  // Reveal animations
-  const revealElements = document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right')
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible')
-      }
+onMounted(async () => {
+  // Always refresh website content on client mount so admin edits show immediately
+  await refreshContent()
+  await nextTick()
+
+  const initInteractiveSections = () => {
+    // Reveal animations
+    const revealElements = document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right')
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible')
+        }
+      })
+    }, { threshold: 0.1 })
+    revealElements.forEach(el => revealObserver.observe(el))
+
+    // FAQ accordion
+    const faqQuestions = document.querySelectorAll('.faq-question')
+    faqQuestions.forEach(btn => {
+      if (btn.dataset.bound === 'true') return
+      btn.dataset.bound = 'true'
+      btn.addEventListener('click', () => {
+        const isExpanded = btn.getAttribute('aria-expanded') === 'true'
+        faqQuestions.forEach(otherBtn => {
+          if (otherBtn !== btn) {
+            otherBtn.setAttribute('aria-expanded', 'false')
+            const otherAnswer = otherBtn.nextElementSibling
+            if (otherAnswer) otherAnswer.style.maxHeight = null
+          }
+        })
+        btn.setAttribute('aria-expanded', !isExpanded)
+        const answer = btn.nextElementSibling
+        if (answer) {
+          if (!isExpanded) {
+            answer.style.maxHeight = answer.scrollHeight + 'px'
+          } else {
+            answer.style.maxHeight = null
+          }
+        }
+      })
     })
-  }, { threshold: 0.1 })
-  revealElements.forEach(el => revealObserver.observe(el))
+
+    // Stat Counter Animation
+    const stats = document.querySelectorAll('.stat-number')
+    let animatedStats = false
+    const statsObserver = new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting && !animatedStats) {
+        animatedStats = true
+        stats.forEach(stat => {
+          const target = parseInt(stat.getAttribute('data-target')) || 0
+          const duration = 2000
+          const step = target / (duration / 16)
+          let current = 0
+          const updateCounter = () => {
+            current += step
+            if (current < target) {
+              stat.innerText = Math.ceil(current)
+              requestAnimationFrame(updateCounter)
+            } else {
+              stat.innerText = target
+            }
+          }
+          updateCounter()
+        })
+      }
+    }, { threshold: 0.5 })
+    const statsStrip = document.querySelector('.hero-stats-row')
+    if (statsStrip) {
+      statsObserver.observe(statsStrip)
+    }
+  }
+
+  initInteractiveSections()
+  watch(websiteContent, async () => {
+    await nextTick()
+    initInteractiveSections()
+  })
 
   // Navbar scroll effect
   const navbar = document.getElementById('navbar')
@@ -118,61 +185,6 @@ onMounted(() => {
       navToggle.classList.toggle('active')
       navLinks.classList.toggle('active')
     })
-  }
-
-  // FAQ accordion
-  const faqQuestions = document.querySelectorAll('.faq-question')
-  faqQuestions.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const isExpanded = btn.getAttribute('aria-expanded') === 'true'
-      // Close all others
-      faqQuestions.forEach(otherBtn => {
-        if (otherBtn !== btn) {
-          otherBtn.setAttribute('aria-expanded', 'false')
-          const otherAnswer = otherBtn.nextElementSibling
-          if (otherAnswer) otherAnswer.style.maxHeight = null
-        }
-      })
-      // Toggle current
-      btn.setAttribute('aria-expanded', !isExpanded)
-      const answer = btn.nextElementSibling
-      if (answer) {
-        if (!isExpanded) {
-          answer.style.maxHeight = answer.scrollHeight + 'px'
-        } else {
-          answer.style.maxHeight = null
-        }
-      }
-    })
-  })
-
-  // Stat Counter Animation
-  const stats = document.querySelectorAll('.stat-number')
-  let animatedStats = false
-  const statsObserver = new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting && !animatedStats) {
-      animatedStats = true
-      stats.forEach(stat => {
-        const target = parseInt(stat.getAttribute('data-target'))
-        const duration = 2000
-        const step = target / (duration / 16)
-        let current = 0
-        const updateCounter = () => {
-          current += step
-          if (current < target) {
-            stat.innerText = Math.ceil(current)
-            requestAnimationFrame(updateCounter)
-          } else {
-            stat.innerText = target
-          }
-        }
-        updateCounter()
-      })
-    }
-  }, { threshold: 0.5 })
-  const statsStrip = document.querySelector('.hero-stats-row')
-  if (statsStrip) {
-    statsObserver.observe(statsStrip)
   }
 })
 </script>
@@ -357,6 +369,18 @@ onMounted(() => {
           <p class="section-subtitle">{{ $t('landing.features.subtitle') }}</p>
         </div>
 
+        <div v-if="websiteContent?.gallery?.length" class="inside-gallery reveal-up">
+          <div
+            v-for="(imgUrl, gIdx) in websiteContent.gallery"
+            :key="gIdx"
+            class="inside-card"
+            :class="{ 'inside-card--wide': gIdx % 3 === 0 }"
+          >
+            <img :src="imgUrl" :alt="`MillyFit Gallery ${gIdx + 1}`" class="inside-card-img" />
+            <div class="inside-card-overlay"></div>
+          </div>
+        </div>
+
         <div class="features-grid">
           <div class="feature-card reveal-up" id="feature-strength" style="--delay: 0s">
             <div class="feature-icon-wrap" style="--icon-color: #D88EA2;">
@@ -457,6 +481,13 @@ onMounted(() => {
                 <div class="testimonial-stars">★★★★★</div>
                 <p class="testimonial-quote">"{{ locale === 'es' ? testim.quote_es : testim.quote_en }}"</p>
                 <div class="testimonial-author">
+                  <img
+                    v-if="testim.image"
+                    :src="testim.image"
+                    :alt="testim.author"
+                    class="testimonial-avatar"
+                    style="object-fit: cover;"
+                  />
                   <div>
                     <strong>{{ testim.author }}</strong>
                     <span>{{ locale === 'es' ? testim.time_es : testim.time_en }}</span>
