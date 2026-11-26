@@ -837,8 +837,11 @@ button {
 
 .about-img {
   width: 100%;
-  height: clamp(480px, 70vh, 660px);
+  aspect-ratio: 3 / 4;
+  height: auto;
+  max-height: 660px;
   object-fit: cover;
+  object-position: top center;
   border-radius: var(--radius-xl);
 }
 
@@ -2018,7 +2021,8 @@ button {
   }
 
   .about-img {
-    height: 360px;
+    height: auto;
+    max-height: 500px;
   }
 
   .inside-gallery {
