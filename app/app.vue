@@ -4,7 +4,10 @@ import { nextTick, onMounted, watch } from 'vue'
 const { locale, setLocale } = useI18n()
 
 const config = useRuntimeConfig()
-const { data: websiteContent, refresh: refreshContent } = await useFetch(`${config.public.apiBase}/content`)
+const { data: websiteContent } = useFetch(`${config.public.apiBase}/content`, {
+  server: false,
+  lazy: true
+})
 
 // Subscribe Modal State
 const showSubscribeModal = ref(false)
@@ -86,11 +89,7 @@ const handleSubscribe = async () => {
   }
 }
 
-onMounted(async () => {
-  // Always refresh website content on client mount so admin edits show immediately
-  await refreshContent()
-  await nextTick()
-
+onMounted(() => {
   const initInteractiveSections = () => {
     // Reveal animations
     const revealElements = document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right')
