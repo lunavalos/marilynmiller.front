@@ -2165,3 +2165,28 @@ button {
   font-size: 0.875rem;
   margin-bottom: 1rem;
 }
+
+.subscribe-modal-switch {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #f1f5f9;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--grey-600);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.subscribe-modal-switch a {
+  color: var(--teal-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--transition);
+}
+
+.subscribe-modal-switch a:hover {
+  color: var(--rose-dark);
+}

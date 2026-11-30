@@ -9,8 +9,9 @@ const { data: websiteContent } = useFetch(`${config.public.apiBase}/content`, {
   lazy: true
 })
 
-// Subscribe Modal State
+// Subscribe & Login Modal State
 const showSubscribeModal = ref(false)
+const authModalMode = ref('register') // 'register' | 'login'
 const showPrivacyModal = ref(false)
 const certifications = [
   {
@@ -47,13 +48,21 @@ const subscribeForm = ref({
 const subscribeError = ref('')
 const isSubscribing = ref(false)
 
-const openSubscribeModal = (planId) => {
+const openSubscribeModal = (planId, mode = 'register') => {
   subscribeForm.value.plan_id = planId
+  authModalMode.value = mode
+  subscribeError.value = ''
   showSubscribeModal.value = true
+}
+
+const switchAuthModalMode = (mode) => {
+  authModalMode.value = mode
+  subscribeError.value = ''
 }
 
 const closeSubscribeModal = () => {
   showSubscribeModal.value = false
+  authModalMode.value = 'register'
   subscribeError.value = ''
   subscribeForm.value = { name: '', email: '', password: '', plan_id: null }
 }
@@ -63,10 +72,23 @@ const handleSubscribe = async () => {
   isSubscribing.value = true
   
   try {
-    const response = await fetch(`${config.public.apiBase}/register`, {
+    const isLogin = authModalMode.value === 'login'
+    const endpoint = isLogin ? `${config.public.apiBase}/login` : `${config.public.apiBase}/register`
+    const payload = isLogin
+      ? {
+          email: subscribeForm.value.email,
+          password: subscribeForm.value.password,
+          plan_id: subscribeForm.value.plan_id
+        }
+      : {
+          ...subscribeForm.value,
+          preferred_language: locale.value
+        }
+
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(subscribeForm.value)
+      body: JSON.stringify(payload)
     })
     
     const data = await response.json()
@@ -75,16 +97,25 @@ const handleSubscribe = async () => {
       if (data.errors) {
         subscribeError.value = Object.values(data.errors).flat().join(', ')
       } else {
-        subscribeError.value = data.error || 'Registration failed'
+        subscribeError.value = data.error || (isLogin ? 'Login failed' : 'Registration failed')
       }
       isSubscribing.value = false
       return
     }
     
-    // Redirect to Stripe checkout
-    window.location.href = data.checkout_url
+    // Redirect to Stripe checkout if pending payment, or to Member Portal if already active
+    if (data.checkout_url) {
+      window.location.href = data.checkout_url
+    } else if (data.portal_url) {
+      window.location.href = data.portal_url
+    } else {
+      const baseHost = config.public.apiBase.replace(/\/api\/?$/, '')
+      window.location.href = `${baseHost}/member`
+    }
   } catch (err) {
-    subscribeError.value = 'Network error. Please try again.'
+    subscribeError.value = locale.value === 'es'
+      ? 'Error de red. Por favor intenta de nuevo.'
+      : 'Network error. Please try again.'
     isSubscribing.value = false
   }
 }
@@ -668,34 +699,63 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- Subscribe Modal -->
+    <!-- Subscribe & Login Modal -->
     <div v-if="showSubscribeModal" class="subscribe-modal-overlay" @click.self="closeSubscribeModal">
       <div class="subscribe-modal">
         <button class="close-btn" @click="closeSubscribeModal">&times;</button>
-        <h3>Create Your Account</h3>
-        <p>You'll be redirected to Stripe to securely complete your subscription.</p>
+        <template v-if="authModalMode === 'register'">
+          <h3>{{ locale === 'es' ? 'Crea tu Cuenta' : 'Create Your Account' }}</h3>
+          <p>{{ locale === 'es' ? 'Serás redirigida a Stripe para completar tu suscripción de forma segura.' : "You'll be redirected to Stripe to securely complete your subscription." }}</p>
+        </template>
+        <template v-else>
+          <h3>{{ locale === 'es' ? 'Iniciar Sesión' : 'Welcome Back' }}</h3>
+          <p>{{ locale === 'es' ? 'Ingresa a tu cuenta para acceder al portal de miembros o completar tu suscripción.' : 'Log in to your account to access the member portal or complete your subscription.' }}</p>
+        </template>
         
         <form @submit.prevent="handleSubscribe" class="subscribe-form">
           <div v-if="subscribeError" class="alert alert-danger">{{ subscribeError }}</div>
           
-          <div class="form-group">
-            <label>Name</label>
+          <div v-if="authModalMode === 'register'" class="form-group">
+            <label>{{ locale === 'es' ? 'Nombre' : 'Name' }}</label>
             <input type="text" v-model="subscribeForm.name" required class="form-control" />
           </div>
           
           <div class="form-group">
-            <label>Email Address</label>
+            <label>{{ locale === 'es' ? 'Correo Electrónico' : 'Email Address' }}</label>
             <input type="email" v-model="subscribeForm.email" required class="form-control" />
           </div>
           
           <div class="form-group">
-            <label>Password</label>
-            <input type="password" v-model="subscribeForm.password" required class="form-control" minlength="8" />
+            <label>{{ locale === 'es' ? 'Contraseña' : 'Password' }}</label>
+            <input type="password" v-model="subscribeForm.password" required class="form-control" :minlength="authModalMode === 'register' ? 8 : undefined" />
           </div>
           
           <button type="submit" class="btn btn-primary btn-block" :disabled="isSubscribing" style="margin-top: 1rem;">
-            {{ isSubscribing ? 'Loading...' : 'Proceed to Checkout' }}
+            <template v-if="isSubscribing">
+              {{ locale === 'es' ? 'Cargando...' : 'Loading...' }}
+            </template>
+            <template v-else-if="authModalMode === 'register'">
+              {{ locale === 'es' ? 'Continuar al Pago' : 'Proceed to Checkout' }}
+            </template>
+            <template v-else>
+              {{ locale === 'es' ? 'Entrar a mi Cuenta' : 'Log In' }}
+            </template>
           </button>
+
+          <div class="subscribe-modal-switch">
+            <template v-if="authModalMode === 'register'">
+              <span>{{ locale === 'es' ? '¿Ya tienes una cuenta?' : 'Already have an account?' }}</span>
+              <a href="#" @click.prevent="switchAuthModalMode('login')">
+                {{ locale === 'es' ? 'Inicia sesión' : 'Log in' }}
+              </a>
+            </template>
+            <template v-else>
+              <span>{{ locale === 'es' ? '¿Aún no tienes cuenta?' : "Don't have an account yet?" }}</span>
+              <a href="#" @click.prevent="switchAuthModalMode('register')">
+                {{ locale === 'es' ? 'Crear cuenta' : 'Create an account' }}
+              </a>
+            </template>
+          </div>
         </form>
       </div>
     </div>
