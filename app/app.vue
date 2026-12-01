@@ -314,8 +314,12 @@ onMounted(() => {
         <div class="hero-content">
           <p class="hero-eyebrow reveal-up" v-html="(locale === 'es' ? (websiteContent?.hero?.eyebrow_es || websiteContent?.hero?.eyebrow) : websiteContent?.hero?.eyebrow) || $t('landing.hero.eyebrow')"></p>
           <h1 class="hero-title reveal-up" style="--delay: 0.1s">
-            <template v-if="locale === 'es' ? (websiteContent?.hero?.title_es || websiteContent?.hero?.title) : websiteContent?.hero?.title">
-              <span v-html="locale === 'es' ? (websiteContent.hero.title_es || websiteContent.hero.title) : websiteContent.hero.title"></span>
+            <template v-if="locale === 'es' ? (websiteContent?.hero?.title_es || websiteContent?.hero?.title || websiteContent?.hero?.title_script_es || websiteContent?.hero?.title_script) : (websiteContent?.hero?.title || websiteContent?.hero?.title_script)">
+              <span v-html="locale === 'es' ? (websiteContent.hero.title_es || websiteContent.hero.title || '') : (websiteContent.hero.title || '')"></span>
+              <template v-if="locale === 'es' ? (websiteContent?.hero?.title_script_es || websiteContent?.hero?.title_script) : websiteContent?.hero?.title_script">
+                <br />
+                <span class="hero-title-script" v-html="locale === 'es' ? (websiteContent.hero.title_script_es || websiteContent.hero.title_script) : websiteContent.hero.title_script"></span>
+              </template>
             </template>
             <template v-else>
               <span v-html="$t('landing.hero.title_1')"></span><br />
@@ -359,7 +363,17 @@ onMounted(() => {
           <p class="section-eyebrow">
             {{ (locale === 'es' ? (websiteContent?.about?.eyebrow_es || websiteContent?.about?.eyebrow) : websiteContent?.about?.eyebrow) || $t('landing.about.eyebrow') }}
           </p>
-          <h2 class="section-title" v-html="(locale === 'es' ? (websiteContent?.about?.title_es || websiteContent?.about?.title) : websiteContent?.about?.title) || $t('landing.about.title')"></h2>
+          <h2 class="section-title">
+            <template v-if="locale === 'es' ? (websiteContent?.about?.title_es || websiteContent?.about?.title || websiteContent?.about?.title_accent_es || websiteContent?.about?.title_accent) : (websiteContent?.about?.title || websiteContent?.about?.title_accent)">
+              <span v-html="locale === 'es' ? (websiteContent.about.title_es || websiteContent.about.title || '') : (websiteContent.about.title || '')"></span>
+              <template v-if="locale === 'es' ? (websiteContent?.about?.title_accent_es || websiteContent?.about?.title_accent) : websiteContent?.about?.title_accent">
+                <br /><em class="script-accent" v-html="locale === 'es' ? (websiteContent.about.title_accent_es || websiteContent.about.title_accent) : websiteContent.about.title_accent"></em>
+              </template>
+            </template>
+            <template v-else>
+              <span v-html="$t('landing.about.title')"></span>
+            </template>
+          </h2>
         </div>
 
         <div class="about-grid">
