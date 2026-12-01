@@ -4,6 +4,7 @@ export default defineNuxtConfig({
   css: ['~/assets/css/style.css'],
   modules: ['@nuxtjs/i18n'],
   i18n: {
+    strategy: 'no_prefix',
     locales: [
       { code: 'en', file: 'en.json' },
       { code: 'es', file: 'es.json' }
