@@ -468,7 +468,7 @@ button {
   display: block;
   width: 24px;
   height: 2px;
-  background: var(--white);
+  background: var(--grey-800);
   border-radius: 2px;
   transition: all var(--transition);
 }
@@ -1909,10 +1909,23 @@ button {
     --navbar-h: 64px;
   }
 
+  .navbar.menu-open {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .nav-logo {
+    position: relative;
+    z-index: 1001;
+  }
+
   .nav-links {
     position: fixed;
-    inset: 0;
-    background: var(--warm-bg);
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100dvh;
+    background: var(--bg-beige);
     flex-direction: column;
     justify-content: center;
     align-items: center;

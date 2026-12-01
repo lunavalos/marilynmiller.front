@@ -14,6 +14,31 @@ const showSubscribeModal = ref(false)
 const authModalMode = ref('register') // 'register' | 'login'
 const showPassword = ref(false)
 const showPrivacyModal = ref(false)
+const isMobileMenuOpen = ref(false)
+const finalCtaVideo = ref(null)
+
+const instagramUrl = 'https://www.instagram.com/millyfit_jax?fqnt=OXNxcXM4cTY4eXFu&utm_source=qr'
+
+const toggleMobileMenu = () => {
+  isMobileMenuOpen.value = !isMobileMenuOpen.value
+}
+
+const closeMobileMenu = () => {
+  isMobileMenuOpen.value = false
+}
+
+const handleSelectLocale = (code) => {
+  setLocale(code)
+  closeMobileMenu()
+}
+
+const handleFinalCtaVideoEnded = (event) => {
+  const video = event?.target || finalCtaVideo.value
+  if (!video) return
+  video.muted = true
+  video.currentTime = 0
+  video.play().catch(() => {})
+}
 const certifications = [
   {
     id: 'nasm-wfs',
@@ -209,15 +234,37 @@ onMounted(() => {
     }
   })
 
-  // Mobile menu toggle
-  const navToggle = document.getElementById('nav-toggle')
-  const navLinks = document.getElementById('nav-links')
-  if (navToggle) {
-    navToggle.addEventListener('click', () => {
-      const isExpanded = navToggle.getAttribute('aria-expanded') === 'true'
-      navToggle.setAttribute('aria-expanded', !isExpanded)
-      navToggle.classList.toggle('active')
-      navLinks.classList.toggle('active')
+  // Ensure CTA background video keeps looping reliably on mobile (especially iOS Safari/WebKit)
+  const video = finalCtaVideo.value
+  if (video) {
+    video.muted = true
+    video.defaultMuted = true
+    video.loop = true
+    video.playsInline = true
+
+    const ensureVideoPlaying = () => {
+      video.muted = true
+      if (video.paused || video.ended) {
+        if (video.ended) {
+          video.currentTime = 0
+        }
+        video.play().catch(() => {})
+      }
+    }
+
+    ensureVideoPlaying()
+
+    const videoObserver = new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting) {
+        ensureVideoPlaying()
+      }
+    }, { threshold: 0.1 })
+    videoObserver.observe(video)
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        ensureVideoPlaying()
+      }
     })
   }
 })
@@ -228,25 +275,33 @@ onMounted(() => {
     <!-- ═══════════════════════════════════════════
          NAVIGATION
     ═══════════════════════════════════════════ -->
-    <nav id="navbar" class="navbar">
+    <nav id="navbar" class="navbar" :class="{ 'menu-open': isMobileMenuOpen }">
       <div class="nav-container">
-        <a href="#home" class="nav-logo" id="nav-logo-link">
+        <a href="#home" class="nav-logo" id="nav-logo-link" @click="closeMobileMenu">
           <img src="/logo.svg" alt="MillyFit" class="nav-logo-img" />
         </a>
-        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        <button
+          type="button"
+          class="nav-toggle"
+          :class="{ open: isMobileMenuOpen }"
+          id="nav-toggle"
+          aria-label="Toggle navigation"
+          :aria-expanded="isMobileMenuOpen ? 'true' : 'false'"
+          @click="toggleMobileMenu"
+        >
           <span></span><span></span><span></span>
         </button>
-        <ul class="nav-links" id="nav-links">
-          <li><a href="#about" class="nav-link">{{ $t('landing.nav.story') }}</a></li>
-          <li><a href="#what-inside" class="nav-link">{{ $t('landing.nav.inside') }}</a></li>
-          <li><a href="#pricing" class="nav-link">{{ $t('landing.nav.join') }}</a></li>
-          <li><a href="#testimonials" class="nav-link">{{ $t('landing.nav.community') }}</a></li>
+        <ul class="nav-links" :class="{ open: isMobileMenuOpen }" id="nav-links">
+          <li><a href="#about" class="nav-link" @click="closeMobileMenu">{{ $t('landing.nav.story') }}</a></li>
+          <li><a href="#what-inside" class="nav-link" @click="closeMobileMenu">{{ $t('landing.nav.inside') }}</a></li>
+          <li><a href="#pricing" class="nav-link" @click="closeMobileMenu">{{ $t('landing.nav.join') }}</a></li>
+          <li><a href="#testimonials" class="nav-link" @click="closeMobileMenu">{{ $t('landing.nav.community') }}</a></li>
           <li class="lang-switcher">
-            <a href="#" @click.prevent="setLocale('en')" :class="{ active: locale === 'en' }">EN</a>
+            <a href="#" @click.prevent="handleSelectLocale('en')" :class="{ active: locale === 'en' }">EN</a>
             <span class="lang-sep">|</span>
-            <a href="#" @click.prevent="setLocale('es')" :class="{ active: locale === 'es' }">ES</a>
+            <a href="#" @click.prevent="handleSelectLocale('es')" :class="{ active: locale === 'es' }">ES</a>
           </li>
-          <li><a href="#pricing" class="nav-cta-btn">{{ $t('landing.nav.get_started') }}</a></li>
+          <li><a href="#pricing" class="nav-cta-btn" @click="closeMobileMenu">{{ $t('landing.nav.get_started') }}</a></li>
         </ul>
       </div>
     </nav>
@@ -301,32 +356,46 @@ onMounted(() => {
     <section id="about" class="about">
       <div class="container">
         <div class="section-header reveal-up">
-          <p class="section-eyebrow">{{ $t('landing.about.eyebrow') }}</p>
-          <h2 class="section-title" v-html="$t('landing.about.title')"></h2>
+          <p class="section-eyebrow">
+            {{ (locale === 'es' ? (websiteContent?.about?.eyebrow_es || websiteContent?.about?.eyebrow) : websiteContent?.about?.eyebrow) || $t('landing.about.eyebrow') }}
+          </p>
+          <h2 class="section-title" v-html="(locale === 'es' ? (websiteContent?.about?.title_es || websiteContent?.about?.title) : websiteContent?.about?.title) || $t('landing.about.title')"></h2>
         </div>
 
         <div class="about-grid">
           <div class="about-image-col reveal-left" id="about-image-col">
             <div class="about-image-wrap">
-              <img src="/millyfit-profile-pic.webp" alt="Marilyn Miller — Fitness & Nutrition Coach" class="about-img" />
+              <img :src="websiteContent?.about?.image || '/millyfit-profile-pic.webp'" alt="Marilyn Miller — Fitness & Nutrition Coach" class="about-img" />
               <div class="about-image-accent"></div>
               <div class="hero-pill" style="bottom: -20px; box-shadow: var(--shadow-sm);">
                 <span class="pill-icon" style="font-size: 1rem; color: var(--rose);">♡</span>
                 <div style="display: flex; flex-direction: column; line-height: 1.2;">
-                  <span style="font-size: 0.65rem; color: var(--rose); letter-spacing: 0.1em;">FOUNDER OF MILLYFIT</span>
-                  <span style="font-size: 0.75rem;">Marilyn Miller, B.S., Specialist</span>
+                  <span style="font-size: 0.65rem; color: var(--rose); letter-spacing: 0.1em;">
+                    {{ (locale === 'es' ? (websiteContent?.about?.badge_label_es || websiteContent?.about?.badge_label) : websiteContent?.about?.badge_label) || 'FOUNDER OF MILLYFIT' }}
+                  </span>
+                  <span style="font-size: 0.75rem;">
+                    {{ (locale === 'es' ? (websiteContent?.about?.badge_name_es || websiteContent?.about?.badge_name) : websiteContent?.about?.badge_name) || 'Marilyn Miller, B.S., Specialist' }}
+                  </span>
                 </div>
               </div>
             </div>
           </div>
           <div class="about-content-col reveal-right" id="about-content-col">
-            <p class="about-text">{{ $t('landing.about.p1') }}</p>
-            <p class="about-text">{{ $t('landing.about.p2') }}</p>
-            <p class="about-text">{{ $t('landing.about.p3') }}</p>
-            <p class="about-text about-highlight">
-              <em>{{ $t('landing.about.quote') }}</em>
+            <p class="about-text">
+              {{ (locale === 'es' ? (websiteContent?.about?.p1_es || websiteContent?.about?.p1) : websiteContent?.about?.p1) || $t('landing.about.p1') }}
             </p>
-            <p class="about-text">{{ $t('landing.about.p4') }}</p>
+            <p class="about-text">
+              {{ (locale === 'es' ? (websiteContent?.about?.p2_es || websiteContent?.about?.p2) : websiteContent?.about?.p2) || $t('landing.about.p2') }}
+            </p>
+            <p class="about-text">
+              {{ (locale === 'es' ? (websiteContent?.about?.p3_es || websiteContent?.about?.p3) : websiteContent?.about?.p3) || $t('landing.about.p3') }}
+            </p>
+            <p class="about-text about-highlight">
+              <em>{{ (locale === 'es' ? (websiteContent?.about?.quote_es || websiteContent?.about?.quote) : websiteContent?.about?.quote) || $t('landing.about.quote') }}</em>
+            </p>
+            <p class="about-text">
+              {{ (locale === 'es' ? (websiteContent?.about?.p4_es || websiteContent?.about?.p4) : websiteContent?.about?.p4) || $t('landing.about.p4') }}
+            </p>
             <div class="about-credentials" id="about-credentials">
               <div class="credential-pill"><span>✓</span> {{ $t('landing.about.cred_1') }}</div>
               <a
@@ -386,7 +455,9 @@ onMounted(() => {
             </a>
           </div>
           <div class="about-cta-wrap">
-            <a href="#pricing" class="btn btn-primary btn-large" id="about-cta-btn">{{ $t('landing.about.btn') }}</a>
+            <a href="#pricing" class="btn btn-primary btn-large" id="about-cta-btn">
+              {{ (locale === 'es' ? (websiteContent?.about?.btn_es || websiteContent?.about?.btn) : websiteContent?.about?.btn) || $t('landing.about.btn') }}
+            </a>
           </div>
         </div>
       </div>
@@ -600,14 +671,20 @@ onMounted(() => {
     ═══════════════════════════════════════════ -->
     <section class="final-cta">
       <video
+        ref="finalCtaVideo"
         class="final-cta-video"
-        src="/cta-herobanner.webm"
         autoplay
         loop
         muted
         playsinline
+        webkit-playsinline
+        preload="auto"
         aria-hidden="true"
-      ></video>
+        @ended="handleFinalCtaVideoEnded"
+      >
+        <source src="/cta-herobanner.mp4" type="video/mp4" />
+        <source src="/cta-herobanner.webm" type="video/webm" />
+      </video>
       <div class="final-cta-bg"></div>
       <div class="container">
         <div class="final-cta-content reveal-up">
@@ -617,7 +694,7 @@ onMounted(() => {
           <p class="final-cta-tagline" v-html="$t('landing.cta.tagline')"></p>
           <div class="final-cta-actions" id="final-cta-actions">
             <a href="#pricing" class="btn btn-primary btn-large" id="final-cta-primary-btn">{{ $t('landing.cta.btn_primary') }}</a>
-            <a href="https://www.instagram.com/millyfitsculptandstrength" target="_blank" rel="noopener" class="btn btn-ghost-white btn-large" id="final-cta-ig-btn">{{ $t('landing.cta.btn_ig') }}</a>
+            <a :href="instagramUrl" target="_blank" rel="noopener noreferrer" class="btn btn-ghost-white btn-large" id="final-cta-ig-btn">{{ $t('landing.cta.btn_ig') }}</a>
           </div>
         </div>
       </div>
@@ -636,7 +713,7 @@ onMounted(() => {
             <p class="footer-tagline" v-html="$t('landing.footer.tagline')"></p>
             <div class="footer-socials" id="footer-socials">
               <a
-                href="https://www.instagram.com/millyfitsculptandstrength"
+                :href="instagramUrl"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="social-link"
