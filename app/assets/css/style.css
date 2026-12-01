@@ -969,26 +969,22 @@ button {
 
 .verified-badges {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(16px, 2.5vw, 24px);
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(14px, 2vw, 22px);
   width: 100%;
-}
-
-@media (max-width: 768px) {
-  .verified-badges {
-    grid-template-columns: 1fr;
-  }
 }
 
 .verified-badge-card {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  text-align: left;
-  gap: 18px;
+  text-align: center;
+  justify-content: flex-start;
+  gap: 14px;
   background: var(--bg-beige);
   border: 1.5px solid var(--rose-light);
   border-radius: var(--radius-lg);
-  padding: 20px 24px;
+  padding: 24px 18px;
   transition: all var(--transition);
 }
 
@@ -1000,8 +996,8 @@ button {
 }
 
 .verified-badge-img {
-  width: 88px;
-  height: 88px;
+  width: 96px;
+  height: 96px;
   object-fit: contain;
   flex-shrink: 0;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.08));
@@ -1015,13 +1011,16 @@ button {
 .verified-badge-info {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  align-items: center;
+  flex: 1;
+  gap: 6px;
+  width: 100%;
 }
 
 .verified-badge-tag {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   font-size: 0.68rem;
   font-weight: 800;
@@ -1036,11 +1035,12 @@ button {
   border-radius: 50%;
   background: var(--teal);
   display: inline-block;
+  flex-shrink: 0;
 }
 
 .verified-badge-title {
   font-family: var(--font-serif);
-  font-size: 1.02rem;
+  font-size: 0.98rem;
   font-weight: 700;
   color: var(--black);
   line-height: 1.25;
@@ -1050,12 +1050,70 @@ button {
   font-size: 0.76rem;
   font-weight: 700;
   color: var(--rose-dark);
-  margin-top: 2px;
+  margin-top: auto;
+  padding-top: 6px;
   transition: color var(--transition);
 }
 
 .verified-badge-card:hover .verified-badge-verify {
   color: var(--teal-deep);
+}
+
+@media (max-width: 1024px) {
+  .verified-badges {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .verified-badges {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .verified-badge-card {
+    padding: 16px 12px;
+    gap: 10px;
+    border-radius: var(--radius-md);
+  }
+
+  .verified-badge-img {
+    width: 72px;
+    height: 72px;
+  }
+
+  .verified-badge-tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+  }
+
+  .verified-badge-title {
+    font-size: 0.85rem;
+    line-height: 1.25;
+  }
+
+  .verified-badge-verify {
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .verified-badges {
+    gap: 10px;
+  }
+
+  .verified-badge-card {
+    padding: 14px 10px;
+  }
+
+  .verified-badge-img {
+    width: 62px;
+    height: 62px;
+  }
+
+  .verified-badge-title {
+    font-size: 0.78rem;
+  }
 }
 
 .about-cta-wrap {

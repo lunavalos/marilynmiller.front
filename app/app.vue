@@ -41,6 +41,14 @@ const handleFinalCtaVideoEnded = (event) => {
 }
 const certifications = [
   {
+    id: 'nasm-ptc',
+    name_en: 'Personal Trainer Certificate (PTC)',
+    name_es: 'Certificado de Entrenadora Personal (PTC)',
+    issuer: 'NASM',
+    badgeUrl: '/badges/nasm-ptc.png',
+    verifyUrl: 'https://credentials.nasm.org/1d66045a-a07e-4f36-b356-ca6d4fe16f22#acc.MtfrmPvs'
+  },
+  {
     id: 'nasm-wfs',
     name_en: "Women's Fitness Specialist (WFS)",
     name_es: 'Especialista en Fitness Femenino (WFS)',
@@ -412,6 +420,15 @@ onMounted(() => {
             </p>
             <div class="about-credentials" id="about-credentials">
               <div class="credential-pill"><span>✓</span> {{ $t('landing.about.cred_1') }}</div>
+              <a
+                href="https://credentials.nasm.org/1d66045a-a07e-4f36-b356-ca6d4fe16f22#acc.MtfrmPvs"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="credential-pill credential-pill--link"
+              >
+                <span>✓</span> {{ $t('landing.about.cred_5') }}
+                <span class="credential-pill-ext" aria-hidden="true">↗</span>
+              </a>
               <a
                 href="https://credentials.nasm.org/3ec96f89-e74c-4636-982f-a9b4fdf397a4#acc.bsSdyCz5"
                 target="_blank"
