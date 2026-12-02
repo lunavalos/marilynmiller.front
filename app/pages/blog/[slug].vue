@@ -6,8 +6,20 @@ const isMobileMenuOpen = ref(false)
 
 const slug = computed(() => String(route.params.slug || ''))
 
-const { data: postResponse, error } = await useFetch(
-  () => `${config.public.apiBase}/blog/${encodeURIComponent(slug.value)}`
+const shouldFetchOnServer = Boolean(config.apiBaseInternal)
+
+const { data: postResponse, pending, error } = useFetch(
+  () => {
+    const base = import.meta.server && config.apiBaseInternal
+      ? config.apiBaseInternal
+      : config.public.apiBase
+    return `${base}/blog/${encodeURIComponent(slug.value)}`
+  },
+  {
+    server: shouldFetchOnServer,
+    lazy: true,
+    timeout: 4000
+  }
 )
 
 const post = computed(() => postResponse.value?.data || null)
@@ -130,7 +142,11 @@ const formatDate = (iso) => {
           ← {{ locale === 'es' ? 'Volver al Blog' : 'Back to Blog' }}
         </NuxtLink>
 
-        <div v-if="error || !post" class="blog-empty">
+        <div v-if="pending" class="blog-empty">
+          {{ locale === 'es' ? 'Cargando artículo...' : 'Loading article...' }}
+        </div>
+
+        <div v-else-if="error || !post" class="blog-empty">
           <h1 class="section-title" style="font-size: 2rem;">
             {{ locale === 'es' ? 'Artículo no encontrado' : 'Article not found' }}
           </h1>

@@ -5,7 +5,17 @@ const config = useRuntimeConfig()
 const selectedCategory = ref('all')
 const isMobileMenuOpen = ref(false)
 
-const { data: blogResponse, pending } = await useFetch(`${config.public.apiBase}/blog`)
+const apiUrl = import.meta.server && config.apiBaseInternal
+  ? `${config.apiBaseInternal}/blog`
+  : `${config.public.apiBase}/blog`
+
+const shouldFetchOnServer = Boolean(config.apiBaseInternal)
+
+const { data: blogResponse, pending } = useFetch(apiUrl, {
+  server: shouldFetchOnServer,
+  lazy: true,
+  timeout: 4000
+})
 
 const posts = computed(() => {
   const list = blogResponse.value?.data || []
