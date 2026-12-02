@@ -482,18 +482,6 @@ onMounted(() => {
           <p class="section-subtitle">{{ $t('landing.features.subtitle') }}</p>
         </div>
 
-        <div v-if="websiteContent?.gallery?.length" class="inside-gallery reveal-up">
-          <div
-            v-for="(imgUrl, gIdx) in websiteContent.gallery"
-            :key="gIdx"
-            class="inside-card"
-            :class="{ 'inside-card--wide': gIdx % 3 === 0 }"
-          >
-            <img :src="imgUrl" :alt="`MillyFit Gallery ${gIdx + 1}`" class="inside-card-img" />
-            <div class="inside-card-overlay"></div>
-          </div>
-        </div>
-
         <div class="features-grid">
           <div class="feature-card reveal-up" id="feature-strength" style="--delay: 0s">
             <div class="feature-icon-wrap" style="--icon-color: #D88EA2;">
@@ -538,43 +526,28 @@ onMounted(() => {
             <p class="feature-text">{{ $t('landing.features.f6_text') }}</p>
           </div>
         </div>
+
+        <div v-if="websiteContent?.gallery?.length" class="inside-gallery reveal-up">
+          <div
+            v-for="(imgUrl, gIdx) in websiteContent.gallery"
+            :key="gIdx"
+            class="inside-card"
+            :class="{ 'inside-card--wide': gIdx % 3 === 0 }"
+          >
+            <img :src="imgUrl" :alt="`MillyFit Gallery ${gIdx + 1}`" class="inside-card-img" />
+            <div class="inside-card-overlay"></div>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- ═══════════════════════════════════════════
-         PRICING
+         BEFORE & AFTER TRANSFORMATIONS
     ═══════════════════════════════════════════ -->
-    <section id="pricing" class="pricing">
-      <div class="container">
-        <div class="section-header reveal-up">
-          <p class="section-eyebrow">{{ $t('landing.pricing.eyebrow') }}</p>
-          <h2 class="section-title" v-html="$t('landing.pricing.title')"></h2>
-          <p class="section-subtitle">{{ $t('landing.pricing.subtitle') }}</p>
-        </div>
-        <div class="pricing-grid">
-          <template v-if="websiteContent?.plans?.length">
-            <div v-for="(plan, idx) in websiteContent.plans" :key="plan.id || idx" class="pricing-card reveal-up" :class="{ 'pricing-card--featured': plan.is_featured }" :style="`--delay: ${idx * 0.1}s`">
-              <div class="pricing-header">
-                <h3 class="pricing-plan-name">{{ locale === 'es' ? plan.name_es : plan.name_en }}</h3>
-                <p class="pricing-description">{{ locale === 'es' ? plan.description_es : plan.description_en }}</p>
-                <div class="pricing-price" style="font-size: 2rem; font-weight: 700; margin-top: 0.5rem;">${{ plan.price }} <span class="pricing-currency" style="font-size: 1rem; font-weight: 400;">USD</span></div>
-              </div>
-              
-              <ul class="pricing-features">
-                <li v-for="(feat, fIdx) in plan.features" :key="fIdx">
-                  <span class="check">✓</span> {{ locale === 'es' ? feat.feature_es : feat.feature_en }}
-                </li>
-              </ul>
-              
-              <button @click.prevent="openSubscribeModal(plan.id)" class="btn btn-block btn-primary">
-                {{ locale === 'es' ? 'Seleccionar plan' : 'Select plan' }}
-              </button>
-            </div>
-          </template>
-        </div>
-        <p class="pricing-note reveal-up" style="--delay: 0.3s" id="pricing-guarantee" v-html="$t('landing.pricing.note')"></p>
-      </div>
-    </section>
+    <BeforeAfterCarousel
+      :items="websiteContent?.before_afters || []"
+      :locale="locale"
+    />
 
     <!-- ═══════════════════════════════════════════
          TESTIMONIALS
@@ -671,6 +644,41 @@ onMounted(() => {
             </template>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         PRICING
+    ═══════════════════════════════════════════ -->
+    <section id="pricing" class="pricing">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <p class="section-eyebrow">{{ $t('landing.pricing.eyebrow') }}</p>
+          <h2 class="section-title" v-html="$t('landing.pricing.title')"></h2>
+          <p class="section-subtitle">{{ $t('landing.pricing.subtitle') }}</p>
+        </div>
+        <div class="pricing-grid">
+          <template v-if="websiteContent?.plans?.length">
+            <div v-for="(plan, idx) in websiteContent.plans" :key="plan.id || idx" class="pricing-card reveal-up" :class="{ 'pricing-card--featured': plan.is_featured }" :style="`--delay: ${idx * 0.1}s`">
+              <div class="pricing-header">
+                <h3 class="pricing-plan-name">{{ locale === 'es' ? plan.name_es : plan.name_en }}</h3>
+                <p class="pricing-description">{{ locale === 'es' ? plan.description_es : plan.description_en }}</p>
+                <div class="pricing-price" style="font-size: 2rem; font-weight: 700; margin-top: 0.5rem;">${{ plan.price }} <span class="pricing-currency" style="font-size: 1rem; font-weight: 400;">USD</span></div>
+              </div>
+              
+              <ul class="pricing-features">
+                <li v-for="(feat, fIdx) in plan.features" :key="fIdx">
+                  <span class="check">✓</span> {{ locale === 'es' ? feat.feature_es : feat.feature_en }}
+                </li>
+              </ul>
+              
+              <button @click.prevent="openSubscribeModal(plan.id)" class="btn btn-block btn-primary">
+                {{ locale === 'es' ? 'Seleccionar plan' : 'Select plan' }}
+              </button>
+            </div>
+          </template>
+        </div>
+        <p class="pricing-note reveal-up" style="--delay: 0.3s" id="pricing-guarantee" v-html="$t('landing.pricing.note')"></p>
       </div>
     </section>
 
