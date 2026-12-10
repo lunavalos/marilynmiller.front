@@ -160,42 +160,114 @@ const handleSubscribe = async () => {
   }
 }
 
-// Other Plans Carousel (no autoplay, native scroll-snap + Prev/Next)
+// Other Plans Carousel (no autoplay, exact responsive columns + native scroll-snap + Prev/Next)
 const otherTrackRef = ref(null)
 const otherSlideIndex = ref(0)
 const otherStatus = ref('')
+const visibleCols = ref(3)
+
+let rafId = null
+let programmaticScrollTimer = null
+let isProgrammaticScroll = false
+
+const getTargetLeftForStop = (track, idx) => {
+  if (!track || !track.children.length || idx <= 0) return 0
+  const slide = track.children[idx]
+  if (!slide) return 0
+  return Math.max(0, Math.round(slide.offsetLeft - track.children[0].offsetLeft))
+}
+
+const syncTrackPosition = (instant = true) => {
+  const track = otherTrackRef.value
+  if (!track || !track.children.length) return
+  const clamped = Math.max(0, Math.min(otherSlideIndex.value, maxSlideIndex.value))
+  otherSlideIndex.value = clamped
+  track.scrollTo({
+    left: getTargetLeftForStop(track, clamped),
+    behavior: instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  })
+}
+
+const updateVisibleCols = () => {
+  if (typeof window === 'undefined') return
+  const nextCols = window.innerWidth <= 640 ? 1 : window.innerWidth <= 1024 ? 2 : 3
+  if (nextCols !== visibleCols.value) {
+    visibleCols.value = nextCols
+    nextTick(() => syncTrackPosition(true))
+  }
+}
+
+const maxSlideIndex = computed(() => Math.max(0, otherPlans.value.length - visibleCols.value))
+const canScrollOtherPlans = computed(() => maxSlideIndex.value > 0)
+const totalStops = computed(() => maxSlideIndex.value + 1)
+
+onMounted(() => {
+  updateVisibleCols()
+  window.addEventListener('resize', updateVisibleCols)
+})
+
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('resize', updateVisibleCols)
+  }
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId)
+    rafId = null
+  }
+  if (programmaticScrollTimer !== null) {
+    clearTimeout(programmaticScrollTimer)
+    programmaticScrollTimer = null
+  }
+})
+
+watch(slug, () => {
+  otherSlideIndex.value = 0
+  nextTick(() => syncTrackPosition(true))
+})
+
+watch([maxSlideIndex, otherPlans], () => {
+  if (otherSlideIndex.value > maxSlideIndex.value) {
+    otherSlideIndex.value = maxSlideIndex.value
+    nextTick(() => syncTrackPosition(true))
+  }
+})
 
 const scrollOtherPlans = (direction) => {
-  const track = otherTrackRef.value
-  const total = otherPlans.value.length
-  if (!track || !total) return
-
-  const nextIdx = ((otherSlideIndex.value + direction) % total + total) % total
+  if (!canScrollOtherPlans.value) return
+  const stops = totalStops.value
+  const nextIdx = ((otherSlideIndex.value + direction) % stops + stops) % stops
   goToOtherPlan(nextIdx)
 }
 
 const goToOtherPlan = (idx) => {
   const track = otherTrackRef.value
-  const total = otherPlans.value.length
-  if (!track || !total) return
+  if (!track || !track.children.length) return
 
-  otherSlideIndex.value = idx
+  const clamped = Math.max(0, Math.min(idx, maxSlideIndex.value))
+  otherSlideIndex.value = clamped
   otherStatus.value = isEs.value
-    ? `Plan ${idx + 1} de ${total}`
-    : `Plan ${idx + 1} of ${total}`
+    ? `Grupo de planes ${clamped + 1} de ${totalStops.value}`
+    : `Plans view ${clamped + 1} of ${totalStops.value}`
 
-  const card = track.children[idx]
-  if (card) {
-    track.scrollTo({
-      left: card.offsetLeft,
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-    })
+  isProgrammaticScroll = true
+  if (programmaticScrollTimer !== null) {
+    clearTimeout(programmaticScrollTimer)
   }
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  track.scrollTo({
+    left: getTargetLeftForStop(track, clamped),
+    behavior: prefersReduced ? 'auto' : 'smooth'
+  })
+
+  programmaticScrollTimer = setTimeout(() => {
+    isProgrammaticScroll = false
+    programmaticScrollTimer = null
+  }, prefersReduced ? 50 : 550)
 }
 
-let rafId = null
 const onOtherScroll = () => {
-  if (!otherTrackRef.value || rafId !== null) return
+  if (isProgrammaticScroll || !otherTrackRef.value || rafId !== null) return
   rafId = requestAnimationFrame(() => {
     rafId = null
     const track = otherTrackRef.value
@@ -203,13 +275,17 @@ const onOtherScroll = () => {
 
     let nearest = 0
     let minDist = Infinity
-    Array.from(track.children).forEach((child, idx) => {
-      const dist = Math.abs(child.offsetLeft - track.scrollLeft)
+    const limit = Math.min(track.children.length - 1, maxSlideIndex.value)
+
+    for (let idx = 0; idx <= limit; idx++) {
+      const slideLeft = getTargetLeftForStop(track, idx)
+      const dist = Math.abs(slideLeft - track.scrollLeft)
       if (dist < minDist) {
         minDist = dist
         nearest = idx
       }
-    })
+    }
+
     otherSlideIndex.value = nearest
   })
 }
@@ -459,7 +535,7 @@ const onOtherScroll = () => {
               </h2>
             </div>
 
-            <div v-if="otherPlans.length > 1" class="other-plans-controls">
+            <div v-if="canScrollOtherPlans" class="other-plans-controls">
               <button
                 type="button"
                 class="ba-nav-btn"
@@ -547,18 +623,18 @@ const onOtherScroll = () => {
           <p class="visually-hidden" role="status" aria-live="polite">{{ otherStatus }}</p>
 
           <nav
-            v-if="otherPlans.length > 1"
+            v-if="canScrollOtherPlans"
             class="ba-markers"
             :aria-label="isEs ? 'Elegir otro plan' : 'Choose another plan'"
           >
             <button
-              v-for="(other, idx) in otherPlans"
-              :key="`other-marker-${other.id}`"
+              v-for="stopIdx in totalStops"
+              :key="`other-marker-${stopIdx}`"
               type="button"
               class="ba-marker"
-              :aria-current="otherSlideIndex === idx ? 'true' : undefined"
-              :aria-label="isEs ? `Ir al plan ${idx + 1}` : `Go to plan ${idx + 1}`"
-              @click="goToOtherPlan(idx)"
+              :aria-current="otherSlideIndex === (stopIdx - 1) ? 'true' : undefined"
+              :aria-label="isEs ? `Ir a vista ${stopIdx} de ${totalStops}` : `Go to view ${stopIdx} of ${totalStops}`"
+              @click="goToOtherPlan(stopIdx - 1)"
             ></button>
           </nav>
         </div>

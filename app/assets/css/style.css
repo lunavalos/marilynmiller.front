@@ -3233,13 +3233,17 @@ button {
 }
 
 .other-plans-track {
+  --other-cols: 3;
+  --other-gutter: 12px;
+  position: relative;
   display: flex;
-  gap: 24px;
+  gap: 0;
+  margin-inline: calc(var(--other-gutter) * -1);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  padding: 8px 2px 16px;
+  padding: 16px 0 28px;
 }
 
 .other-plans-track::-webkit-scrollbar {
@@ -3253,15 +3257,79 @@ button {
 }
 
 .other-plan-slide {
-  flex: 0 0 min(380px, 86vw);
+  flex: 0 0 calc(100% / var(--other-cols));
+  min-width: calc(100% / var(--other-cols));
+  padding-inline: var(--other-gutter);
   scroll-snap-align: start;
+  scroll-snap-stop: always;
+  box-sizing: border-box;
 }
 
 .other-plan-card {
   height: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  padding: 32px 26px;
+  box-shadow: 0 8px 20px -6px rgba(216, 142, 162, 0.2);
+  overflow-wrap: break-word;
+}
+
+.other-plan-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px -6px rgba(216, 142, 162, 0.28);
+}
+
+.other-plan-card.pricing-card--featured {
+  background: var(--rose, #D88EA2);
+  border-color: var(--rose, #D88EA2);
+  transform: none;
+  z-index: 1;
+  box-shadow: 0 12px 24px -8px rgba(216, 142, 162, 0.42);
+}
+
+.other-plan-card.pricing-card--featured:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 28px -8px rgba(216, 142, 162, 0.5);
+}
+
+.other-plan-card.pricing-card--featured .other-plan-pill {
+  background: #ffffff;
+  color: var(--rose-dark, #c07088);
+}
+
+.other-plan-card.pricing-card--featured .other-plan-details-link {
+  color: #ffffff;
+}
+
+.other-plan-card .pricing-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+@media (max-width: 1024px) {
+  .other-plans-track {
+    --other-cols: 2;
+    --other-gutter: 10px;
+  }
+
+  .other-plan-card {
+    padding: 28px 22px;
+  }
+}
+
+@media (max-width: 640px) {
+  .other-plans-track {
+    --other-cols: 1;
+    --other-gutter: 8px;
+  }
+
+  .other-plan-card {
+    padding: 26px 20px;
+  }
 }
 
 .other-plan-pill {
