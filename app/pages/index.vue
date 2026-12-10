@@ -652,40 +652,14 @@ onMounted(() => {
     ═══════════════════════════════════════════ -->
     <section id="pricing" class="pricing">
       <div class="container">
-        <div class="section-header reveal-up">
-          <p class="section-eyebrow">{{ $t('landing.pricing.eyebrow') }}</p>
-          <h2 class="section-title" v-html="$t('landing.pricing.title')"></h2>
-          <p class="section-subtitle">{{ $t('landing.pricing.subtitle') }}</p>
-        </div>
-        <div class="pricing-grid">
-          <template v-if="websiteContent?.plans?.length">
-            <div v-for="(plan, idx) in websiteContent.plans" :key="plan.id || idx" class="pricing-card reveal-up" :class="{ 'pricing-card--featured': plan.is_featured }" :style="`--delay: ${idx * 0.1}s`">
-              <div class="pricing-header">
-                <h3 class="pricing-plan-name">{{ locale === 'es' ? plan.name_es : plan.name_en }}</h3>
-                <p class="pricing-description">{{ locale === 'es' ? plan.description_es : plan.description_en }}</p>
-                <div class="pricing-price" style="font-size: 2rem; font-weight: 700; margin-top: 0.5rem;">${{ plan.price }} <span class="pricing-currency" style="font-size: 1rem; font-weight: 400;">USD</span></div>
-              </div>
-              
-              <ul class="pricing-features">
-                <li v-for="(feat, fIdx) in plan.features" :key="fIdx">
-                  <span class="check">✓</span> {{ locale === 'es' ? feat.feature_es : feat.feature_en }}
-                </li>
-              </ul>
-              
-              <button @click.prevent="openSubscribeModal(plan.id)" class="btn btn-block btn-primary">
-                {{ locale === 'es' ? 'Seleccionar plan' : 'Select plan' }}
-              </button>
-              <NuxtLink
-                v-if="plan.slug"
-                :to="`/plans/${plan.slug}`"
-                class="other-plan-details-link"
-                style="display: block; margin-top: 0.75rem;"
-              >
-                {{ locale === 'es' ? 'Ver detalles del plan →' : 'View plan details →' }}
-              </NuxtLink>
-            </div>
-          </template>
-        </div>
+        <PlansCarousel
+          :plans="websiteContent?.plans || []"
+          :locale="locale"
+          :eyebrow="$t('landing.pricing.eyebrow')"
+          :title-html="$t('landing.pricing.title')"
+          :subtitle="$t('landing.pricing.subtitle')"
+          @select-plan="(plan) => openSubscribeModal(plan.id)"
+        />
         <p class="pricing-note reveal-up" style="--delay: 0.3s" id="pricing-guarantee" v-html="$t('landing.pricing.note')"></p>
       </div>
     </section>
