@@ -796,6 +796,19 @@ onMounted(() => {
               <li><a href="#privacy-policy" @click.prevent="showPrivacyModal = true">{{ $t('landing.footer.privacy_link') }}</a></li>
             </ul>
           </div>
+          <div v-if="websiteContent?.plans?.length" class="footer-links-group">
+            <h4 class="footer-links-title">{{ $t('landing.footer.links_title_2') }}</h4>
+            <ul class="footer-links" id="footer-plans-links">
+              <li v-for="(plan, idx) in websiteContent.plans" :key="plan.id || idx">
+                <NuxtLink v-if="plan.slug" :to="`/plans/${plan.slug}`">
+                  {{ locale === 'es' ? (plan.name_es || plan.name_en) : plan.name_en }}
+                </NuxtLink>
+                <a v-else href="#pricing">
+                  {{ locale === 'es' ? (plan.name_es || plan.name_en) : plan.name_en }}
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
 
         <div class="footer-bottom">
