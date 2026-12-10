@@ -675,6 +675,14 @@ onMounted(() => {
               <button @click.prevent="openSubscribeModal(plan.id)" class="btn btn-block btn-primary">
                 {{ locale === 'es' ? 'Seleccionar plan' : 'Select plan' }}
               </button>
+              <NuxtLink
+                v-if="plan.slug"
+                :to="`/plans/${plan.slug}`"
+                class="other-plan-details-link"
+                style="display: block; margin-top: 0.75rem;"
+              >
+                {{ locale === 'es' ? 'Ver detalles del plan →' : 'View plan details →' }}
+              </NuxtLink>
             </div>
           </template>
         </div>
