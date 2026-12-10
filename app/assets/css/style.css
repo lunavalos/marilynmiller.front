@@ -386,6 +386,25 @@ button {
   color: var(--rose-dark);
 }
 
+.nav-login-btn {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--teal-deep);
+  border: 1.5px solid rgba(60, 167, 161, 0.45);
+  background: transparent;
+  padding: 8px 18px;
+  border-radius: var(--radius-full);
+  transition: all var(--transition);
+  margin-left: 8px;
+  white-space: nowrap;
+}
+
+.nav-login-btn:hover {
+  background: var(--teal-pale);
+  border-color: var(--teal-deep);
+  color: var(--teal-dark);
+}
+
 .nav-cta-btn {
   font-size: 0.9rem;
   font-weight: 700;
@@ -396,6 +415,7 @@ button {
   transition: all var(--transition);
   margin-left: 8px;
   box-shadow: none;
+  white-space: nowrap;
 }
 
 .nav-cta-btn:hover {
@@ -1979,6 +1999,12 @@ button {
 
   .nav-links .lang-sep {
     color: var(--grey-400);
+  }
+
+  .nav-login-btn {
+    margin-left: 0;
+    font-size: 1.05rem;
+    padding: 12px 28px;
   }
 
   .nav-cta-btn {

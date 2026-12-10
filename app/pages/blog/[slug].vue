@@ -2,6 +2,7 @@
 const route = useRoute()
 const { locale, setLocale } = useI18n()
 const config = useRuntimeConfig()
+const memberLoginUrl = computed(() => `${config.public.apiBase.replace(/\/api\/?$/, '')}/member/login`)
 const isMobileMenuOpen = ref(false)
 
 const slug = computed(() => String(route.params.slug || ''))
@@ -131,6 +132,7 @@ const formatDate = (iso) => {
             <span class="lang-sep">|</span>
             <a href="#" @click.prevent="setLocale('es'); isMobileMenuOpen = false" :class="{ active: locale === 'es' }">ES</a>
           </li>
+          <li><a :href="memberLoginUrl" class="nav-login-btn" @click="isMobileMenuOpen = false">{{ $t('landing.nav.login') }}</a></li>
           <li><NuxtLink to="/#pricing" class="nav-cta-btn" @click="isMobileMenuOpen = false">{{ $t('landing.nav.get_started') }}</NuxtLink></li>
         </ul>
       </div>

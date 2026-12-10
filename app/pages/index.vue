@@ -4,6 +4,7 @@ import { nextTick, onMounted, watch } from 'vue'
 const { locale, setLocale } = useI18n()
 
 const config = useRuntimeConfig()
+const memberLoginUrl = computed(() => `${config.public.apiBase.replace(/\/api\/?$/, '')}/member/login`)
 const { data: websiteContent } = useFetch(`${config.public.apiBase}/content`, {
   server: false,
   lazy: true
@@ -325,6 +326,7 @@ onMounted(() => {
             <span class="lang-sep">|</span>
             <a href="#" @click.prevent="handleSelectLocale('es')" :class="{ active: locale === 'es' }">ES</a>
           </li>
+          <li><a :href="memberLoginUrl" class="nav-login-btn" @click="closeMobileMenu">{{ $t('landing.nav.login') }}</a></li>
           <li><a href="#pricing" class="nav-cta-btn" @click="closeMobileMenu">{{ $t('landing.nav.get_started') }}</a></li>
         </ul>
       </div>
